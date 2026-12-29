@@ -60,7 +60,11 @@ test("homepage does not add unapproved claims", () => {
   ];
   for (const pattern of banned) assert.doesNotMatch(html, pattern);
   assert.equal(html.match(/<h1\b/g).length, 1);
-  assert.doesNotMatch(html, /<script\b/i);
+  const scripts = [...html.matchAll(/<script\b[\s\S]*?<\/script>/gi)];
+  assert.equal(scripts.length, 1);
+  assert.match(scripts[0][0], /data-goatcounter="https:\/\/bettertrack\.goatcounter\.com\/count"/);
+  assert.match(scripts[0][0], /\basync\b/);
+  assert.match(scripts[0][0], /src="\/\/gc\.zgo\.at\/count\.js"/);
 });
 
 test("legal pages, support, and the web app entry stay in place", () => {
@@ -74,8 +78,15 @@ test("legal pages, support, and the web app entry stay in place", () => {
   const app = readFileSync(new URL("app/index.html", root), "utf8");
   assert.match(privacy, /Privacy Policy for BetterTrack/);
   assert.match(privacy, /bettertrackcalculations@gmail.com/);
+  assert.match(privacy, /GoatCounter/);
+  assert.match(privacy, /website and web app only, not the iPhone app/);
   assert.match(support, /BetterTrack Support/);
   assert.match(support, /bettertrackcalculations@gmail.com/);
   assert.match(app, /\/app\/_expo\/static\/js\/web\/index-/);
   assert.match(readFileSync(new URL("CNAME", root), "utf8"), /bettertrackapp\.com/);
+
+  const snippet = /<script data-goatcounter="https:\/\/bettertrack\.goatcounter\.com\/count"\s+async src="\/\/gc\.zgo\.at\/count\.js"><\/script>/;
+  for (const page of [html, privacy, support, app]) {
+    assert.match(page, snippet);
+  }
 });

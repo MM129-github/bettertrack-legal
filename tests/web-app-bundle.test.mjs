@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 const root = new URL("../", import.meta.url);
-const bundleName = "index-458e103ce7d62330e0759307a432ecc7.js";
+const bundleName = "index-565f325958d74869d9ab7603b157f3e8.js";
 const bundlePath = `app/_expo/static/js/web/${bundleName}`;
 
 function read(path) {
@@ -14,6 +14,7 @@ test("web app index serves the verified bundle and keeps install metadata", () =
   const html = read("app/index.html");
   assert.match(html, new RegExp(`/app/_expo/static/js/web/${bundleName}`));
   assert.doesNotMatch(html, /index-80d462ee82f2ff9f2398060601dfe132\.js/);
+  assert.doesNotMatch(html, /index-458e103ce7d62330e0759307a432ecc7\.js/);
   assert.doesNotMatch(html, /index-f6a07ee52676ae097c3aeb4bfd208aa0\.js/);
   assert.match(html, /href="\/apple-touch-icon\.png"/);
   assert.match(html, /href="\/app\/manifest\.webmanifest"/);
@@ -21,6 +22,10 @@ test("web app index serves the verified bundle and keeps install metadata", () =
   assert.equal(existsSync(new URL(bundlePath, root)), true);
   assert.equal(
     existsSync(new URL("app/_expo/static/js/web/index-80d462ee82f2ff9f2398060601dfe132.js", root)),
+    false,
+  );
+  assert.equal(
+    existsSync(new URL("app/_expo/static/js/web/index-458e103ce7d62330e0759307a432ecc7.js", root)),
     false,
   );
 });
@@ -44,7 +49,7 @@ test("verified bundle contains the shipped web features and its asset files", ()
     "Landscape hand",
     "playsinline",
     "webkit-playsinline",
-    "Full screen stopwatches",
+    "Start All",
     "Select stopwatches",
     "Pause selected",
     "Lap selected",

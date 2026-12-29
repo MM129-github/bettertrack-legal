@@ -83,4 +83,6 @@ test("web app entry still loads the existing bundle", () => {
   const html = read("app/index.html").toString("utf8");
   assert.match(html, /\/app\/_expo\/static\/js\/web\/index-/);
   assert.match(html, /theme-color" content="#12061F"/);
+  assert.match(html, /data-goatcounter="https:\/\/bettertrack\.goatcounter\.com\/count"/);
+  assert.match(html, /href="\/app\/manifest\.webmanifest"/);
 });
